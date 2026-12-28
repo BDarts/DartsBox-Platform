@@ -1,0 +1,55 @@
+package routes
+
+import (
+	"net/http"
+
+	"go.laravel.com/config"
+	"go.laravel.com/routing"
+	"go.laravel.com/web"
+
+	"app/handlers/accounts"
+	"app/handlers/developers"
+	"app/handlers/oidc"
+	"app/internal/identity"
+	"app/internal/platformconfig"
+)
+
+func Web(route *routing.Router, cfg *config.Config) {
+	platform, err := platformconfig.LoadFromEnv(config.ReadEnv(config.Root()), string(cfg.App.Env))
+	if err != nil {
+		panic(err)
+	}
+	route.Get("/oidc/login", oidc.Login).Name("login")
+
+	route.Domain(platform.AccountsURL.Hostname()).Group(func(route *routing.Router) {
+		route.Get("/oidc/callback", oidc.Callback)
+		route.Get("/signed-out", oidc.SignedOut)
+		route.Put("/preferences", accounts.UpdatePreferences).Middleware(identity.RequirePortal("accounts"))
+		route.Get("/privacy/export", accounts.Export).Middleware(identity.RequirePortal("accounts"))
+		route.Post("/privacy/deletion-request", accounts.RequestDeletion).Middleware(identity.RequirePortal("accounts"))
+		route.Post("/oidc/logout", oidc.LogoutGlobal).Middleware(identity.RequirePortal("accounts"))
+	})
+	route.Domain(platform.DevelopersURL.Hostname()).Group(func(route *routing.Router) {
+		route.Get("/oidc/callback", oidc.Callback)
+		route.Get("/signed-out", oidc.SignedOut)
+		route.Post("/oidc/logout", oidc.LogoutGlobal).Middleware(identity.RequirePortal("developers"))
+		route.Post("/organizations", developers.CreateOrganization).Middleware(identity.RequirePortal("developers"))
+		route.Post("/applications", developers.CreateApplication).Middleware(identity.RequirePortal("developers"))
+		route.Post("/applications/submit", developers.SubmitApplication).Middleware(identity.RequirePortal("developers"))
+		route.Post("/applications/delete", developers.DeleteApplication).Middleware(identity.RequirePortal("developers"))
+		route.Post("/memberships/update", developers.UpdateMembership).Middleware(identity.RequirePortal("developers"))
+		route.Post("/memberships/remove", developers.RemoveMembership).Middleware(identity.RequirePortal("developers"))
+		route.Post("/organizations/transfer-ownership", developers.TransferOwnership).Middleware(identity.RequirePortal("developers"))
+	})
+	route.Domain(platform.APIURL.Hostname()).Group(func(route *routing.Router) {
+		route.Get("/", apiRoot)
+	})
+
+	route.Fallback(func(*web.Request) *web.Response {
+		return web.Abort(http.StatusNotFound)
+	})
+}
+
+func apiRoot(*web.Request) *web.Response {
+	return web.JSON(map[string]string{"service": "DartsBox API", "status": "not_ready"})
+}

@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+!.env.testing.example
+env.local.example
+.git
+.github
+node_modules
+public/build
+public/hot
+storage/framework/air
+storage/framework/air-queue
+app
+app.exe
+*.log

@@ -1,0 +1,59 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "OrganizationsProps",
+    "description": "What the `Organizations` component receives as props.",
+    "type": "object",
+    "properties": {
+        "organizations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "organization": {
+                        "type": "object",
+                        "properties": {
+                            "id": { "type": "number" },
+                            "name": { "type": "string" },
+                            "slug": { "type": "string" },
+                            "status": { "type": "string" }
+                        },
+                        "required": ["id", "name", "slug", "status"],
+                        "additionalProperties": true
+                    },
+                    "role": { "type": "string" },
+                    "applications": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": { "type": "number" },
+                                "name": { "type": "string" },
+                                "status": { "type": "string" }
+                            },
+                            "required": ["id", "name", "status"],
+                            "additionalProperties": true
+                        }
+                    },
+                    "members": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "user_id": { "type": "number" },
+                                "name": { "type": "string" },
+                                "email": { "type": "string" },
+                                "role": { "type": "string" }
+                            },
+                            "required": ["user_id", "name", "email", "role"],
+                            "additionalProperties": false
+                        }
+                    }
+                },
+                "required": ["organization", "role", "applications", "members"],
+                "additionalProperties": false
+            }
+        }
+    },
+    "required": ["organizations"],
+    "additionalProperties": false
+}

@@ -1,0 +1,22 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "AccountProps",
+    "description": "What the `Account` component receives as props.",
+    "type": "object",
+    "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "email_verified": { "type": "boolean" },
+        "preferences": {
+            "type": "object",
+            "properties": {
+                "locale": { "type": "string" },
+                "timezone": { "type": "string" }
+            },
+            "required": ["locale", "timezone"],
+            "additionalProperties": false
+        }
+    },
+    "required": ["name", "email", "email_verified", "preferences"],
+    "additionalProperties": false
+}
