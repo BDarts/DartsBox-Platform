@@ -52,6 +52,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 }
 
 func apiRoot(r *web.Request) *web.Response {
-	response := web.JSON(map[string]string{"service": "DartsBox API", "status": "not_ready"})
+	response := web.JSON(map[string]string{
+		"service":           "DartsBox API",
+		"status":            "not_ready",
+		"documentation_url": v1.DocumentationURL(r),
+	})
 	return v1.WithDocumentationLink(r, response)
 }
