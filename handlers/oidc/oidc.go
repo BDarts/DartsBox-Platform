@@ -76,8 +76,9 @@ func Callback(r *web.Request) *web.Response {
 	roles := strings.Join(claims.Roles, " ")
 	if user.RauthyRoles != roles {
 		if err := model.Update(r, &user, db.Values{"rauthy_roles": roles}); err != nil {
-			slog.ErrorContext(r, "OIDC callback could not update verified Rauthy roles", "error", err)
-			return web.Abort(http.StatusInternalServerError)
+			// Role persistence is needed for the admin review feature, but must not
+			// prevent ordinary OIDC login when a release migration has not run yet.
+			slog.ErrorContext(r, "OIDC callback could not update verified Rauthy roles; admin review access remains unavailable until migrations run", "error", err)
 		}
 	}
 	if err := auth.Login(r, &user, false); err != nil {
