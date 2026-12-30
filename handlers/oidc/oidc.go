@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
+	"log/slog"
 	"net"
 	"net/http"
 	"strings"
@@ -67,12 +68,15 @@ func Callback(r *web.Request) *web.Response {
 	}
 	user, err := identity.UserFor(r, claims.Issuer, claims.Subject, claims.Name, claims.Email, claims.EmailVerified)
 	if err != nil {
+		slog.ErrorContext(r, "OIDC callback could not resolve the local user", "error", err)
 		return web.Abort(http.StatusInternalServerError)
 	}
 	if err := auth.Login(r, &user, false); err != nil {
+		slog.ErrorContext(r, "OIDC callback could not start the portal session", "error", err)
 		return web.Abort(http.StatusInternalServerError)
 	}
 	if err := audit.Record(r, &user.ID, "auth.login", "identity", user.ID); err != nil {
+		slog.ErrorContext(r, "OIDC callback could not record the login audit event", "error", err)
 		return web.Abort(http.StatusInternalServerError)
 	}
 	r.Session().Put("platform.portal", portal)
