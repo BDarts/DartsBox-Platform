@@ -23,7 +23,7 @@ func TestTheAPIAddsItsDocumentationLinkOnlyWhenRequested(t *testing.T) {
 	}
 
 	withDocs := client.GetJSON("http://api.dartsbox.test/v1/version?include=docs").AssertOK()
-	if got, want := withDocs.Header.Get("Link"), `<http://docs.dartsbox.test/docs/api>; rel="help"`; got != want {
+	if got, want := withDocs.Header.Get("Link"), `<http://docs.dartsbox.test/api>; rel="help"`; got != want {
 		t.Fatalf("unexpected documentation link: got %q, want %q", got, want)
 	}
 }

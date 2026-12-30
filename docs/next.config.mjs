@@ -13,12 +13,16 @@ const config = {
   async rewrites() {
     return [
       {
-        source: '/docs/:path*.md',
-        destination: '/llms.mdx/docs/:path*.md',
+        source: '/:path*.md',
+        destination: '/llms.mdx/:path*.md',
       },
       {
-        source: '/docs/:path*.txt',
-        destination: '/llms.mdx/docs/:path*.txt',
+        source: '/:path*.txt',
+        destination: '/llms.mdx/:path*.txt',
+      },
+      {
+        source: '/:path*',
+        destination: '/docs/:path*',
       },
     ];
   },

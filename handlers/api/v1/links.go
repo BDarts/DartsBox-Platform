@@ -9,7 +9,7 @@ import (
 )
 
 func DocumentationURL(r *web.Request) string {
-	return services.From(r).Platform.DocsURL.String() + "/docs/api"
+	return services.From(r).Platform.DocsURL.String() + "/api"
 }
 
 func WithDocumentationLink(r *web.Request, response *web.Response) *web.Response {

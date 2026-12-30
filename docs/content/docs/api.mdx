@@ -23,7 +23,7 @@ Each endpoint checks the scope in the verified token. The scope requested during
 
 The `dartsbox.*` scopes are DartsBox application scopes, not built-in Rauthy scopes. They must be configured and allowed in Rauthy before a client can receive them.
 
-The API root at `https://api.dartsbox.com/` always returns a `documentation_url` field pointing to this API reference. Its value is built from the Platform's `PLATFORM_DOCS_URL` setting. On versioned API endpoints, add `?include=docs` to receive the same URL in the HTTP `Link` response header (`rel="help"`). Without this query parameter, versioned endpoint response headers and JSON shapes are unchanged.
+The API reference is published at `https://docs.dartsbox.com/api`. The API root at `https://api.dartsbox.com/` always returns this URL in its `documentation_url` field. Its origin is built from the Platform's `PLATFORM_DOCS_URL` setting. On versioned API endpoints, add `?include=docs` to receive the same URL in the HTTP `Link` response header (`rel="help"`). Without this query parameter, versioned endpoint response headers and JSON shapes are unchanged.
 
 Set `PLATFORM_DOCS_URL` to the public Docs origin, for example `https://docs.dartsbox.com`, in the Laravel Go application's runtime environment. It is independent of the Coolify domain and build settings for the Fumadocs container.
 

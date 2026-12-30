@@ -9,8 +9,8 @@ export default function HomePage() {
         Integrate with DartsBox sign-in and the read-only Platform API using Rauthy OAuth and scoped access tokens.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/docs/quickstart" className="rounded-md bg-fd-primary px-5 py-3 font-medium text-fd-primary-foreground">OAuth quickstart</Link>
-        <Link href="/docs/api" className="rounded-md border px-5 py-3 font-medium">API reference</Link>
+        <Link href="/quickstart" className="rounded-md bg-fd-primary px-5 py-3 font-medium text-fd-primary-foreground">OAuth quickstart</Link>
+        <Link href="/api" className="rounded-md border px-5 py-3 font-medium">API reference</Link>
       </div>
     </main>
   );

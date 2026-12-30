@@ -150,7 +150,7 @@ components:
       description: Present only when `include=docs` was requested.
       schema:
         type: string
-      example: '<https://docs.dartsbox.com/docs/api>; rel="help"'
+      example: '<https://docs.dartsbox.com/api>; rel="help"'
   securitySchemes:
     bearerAccessToken:
       type: http
