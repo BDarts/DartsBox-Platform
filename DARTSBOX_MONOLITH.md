@@ -268,7 +268,7 @@ Initial manuell verwaltete Rauthy-Clients; keine öffentliche Dynamic Client Reg
 
 1. Entwickler legt einen App-Entwurf an: Name, Beschreibung, Website, Datenschutz-URL, Kontakt, Clienttyp, Redirect-URIs und angefragte Scopes.
 2. Validierung der URLs, zulässigen Scopes und Organisationsberechtigungen. Sichere Ausnahmen für Native-/Loopback-Redirects nur nach OIDC-Regeln.
-3. Statusmodell `draft -> pending_review -> approved -> active`; zusätzlich `rejected`, `suspended`, `revoked`.
+3. Statusmodell `draft -> pending_review -> active`; zusätzlich `rejected`, `suspended`, `revoked`. `rauthy_admin` reviews submitted applications in the Developers portal, approves a subset of requested scopes, and records reviewer and time. Rauthy client provisioning remains manual and must happen before activation.
 4. Geprüfte Anträge werden über einen serverseitigen Rauthy-Adapter provisioniert. `PLATFORM_CLIENT_PROVISIONING_ENABLED=false` ist initial verbindlich.
 5. Speichere Rauthys Client-ID und Provisionierungsstatus. Verwende idempotente Verarbeitung, Retry und Reconciliation; externe API-Aufrufe sind nicht Teil derselben PostgreSQL-Transaktion.
 6. Zeige ein Confidential-Client-Secret nur bei Ausgabe einmalig, nie wieder in Tabellen oder Logs. Rotation hat einen eigenen Flow und invalidiert alte Credentials gemäss Rauthy-Fähigkeit. Speichere Secret-Material nur falls notwendig verschlüsselt; niemals administrative Secrets an externe Entwickler geben.

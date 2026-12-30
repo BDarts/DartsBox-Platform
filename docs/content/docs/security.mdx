@@ -26,6 +26,8 @@ The local Halogen logout ends the current portal session. The separate `POST /oi
 
 Memberships are checked server-side. Roles are `owner`, `admin`, `developer`, and `viewer`. Application drafts can be created by owner, admin, or developer. The API returns only organizations joined through the verified local identity's memberships.
 
+Application reviews are limited server-side to users whose verified Rauthy ID token contains the exact `rauthy_admin` role. The platform stores the latest verified Rauthy role list on the linked local user and refreshes it at OIDC login. Review decisions record the reviewer and time; approved scopes are checked against the submitted request. Rauthy client creation remains a separate manual operation.
+
 ## Privacy
 
 The Accounts portal can export the local profile cache, identity references, preferences, and organization memberships. A deletion request is recorded for manual review. Automated identity deletion is not enabled because Rauthy is authoritative and organization ownership, retention, and client dependencies need review first.

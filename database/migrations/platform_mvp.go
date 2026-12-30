@@ -107,3 +107,15 @@ func createPrivacyRequestsTable(ctx context.Context) error {
 		table.Timestamps()
 	})
 }
+
+func addRauthyRolesAndApplicationReviewFields(ctx context.Context) error {
+	if err := schema.Alter(ctx, "users", func(table *schema.Blueprint) {
+		table.String("rauthy_roles").Default("")
+	}); err != nil {
+		return err
+	}
+	return schema.Alter(ctx, "applications", func(table *schema.Blueprint) {
+		table.ForeignID("reviewer_id").Nullable().Constrained().References("users").NullOnDelete()
+		table.Timestamp("reviewed_at").Nullable()
+	})
+}

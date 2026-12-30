@@ -27,8 +27,8 @@ func Panel() *halogen.Panel[models.User] {
 		Domain(platform.DevelopersURL.Hostname()).
 		Path("/").
 		WithoutLogin().
-		CustomPages(halogen.NewCustomPage(OrganizationsPage{})).
-		AssetModules(halogen.NewAssetModule(react.New(), "/build/halogen-extensions/extensions.js").Pages("Organizations")).
+		CustomPages(halogen.NewCustomPage(OrganizationsPage{}), halogen.NewCustomPage(ApplicationReviewsPage{})).
+		AssetModules(halogen.NewAssetModule(react.New(), "/build/halogen-extensions/extensions.js").Pages("Organizations", "ApplicationReviews")).
 		AuthMiddleware(identity.RequirePortal("developers"))
 }
 

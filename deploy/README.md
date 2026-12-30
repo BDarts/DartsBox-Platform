@@ -22,6 +22,6 @@ Beide Halogen-Panels leiten Gäste zur benannten `login`-Route. Die Bridge verwe
 
 ## Manuelle App-Freigabe
 
-Rauthy-Client-Provisionierung bleibt deaktiviert. Erst nach Review den Client manuell in Rauthy anlegen und dessen API-Resource sowie erlaubte Scopes prüfen. Danach kann ein berechtigter Operator den Draft mit `./app developers:activate-application --id=ID --client-id=EXACT_RAUTHY_CLIENT_ID --approved-scopes=dartsbox.profile.read,dartsbox.identity.read --reviewer-user-id=LOCAL_REVIEWER_ID` aktivieren. Die API prüft danach weiterhin App-Status, Client-ID und den für die Route freigegebenen Scope. Bei Vorfall zuerst `./app developers:suspend-application --id=ID --reviewer-user-id=LOCAL_REVIEWER_ID` ausführen und den Rauthy-Client separat deaktivieren.
+Rauthy-Client-Provisionierung bleibt deaktiviert. Ein Benutzer mit der Rauthy-Rolle `rauthy_admin` prüft eingereichte Apps unter `/application-reviews` im Developers-Portal. Vor der Freigabe den Client manuell in Rauthy anlegen und dessen API-Resource sowie erlaubte Scopes prüfen. Die Review-Seite aktiviert danach den Datensatz mit der exakten Client-ID und den gewählten Scopes. Die API prüft weiterhin App-Status, Client-ID und den für die Route freigegebenen Scope. Bei Vorfall zuerst `./app developers:suspend-application --id=ID --reviewer-user-id=LOCAL_REVIEWER_ID` ausführen und den Rauthy-Client separat deaktivieren.
 
 Laravel Go 0.7.0 und Halogen 0.8.0 sind gepinnt. Halogen 0.8.0 unterstützt Laravel Go 0.7. Siehe [M0-Status](../M0_STATUS.md).

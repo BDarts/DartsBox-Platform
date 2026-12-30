@@ -34,6 +34,7 @@ type Claims struct {
 	Name          string
 	Email         string
 	EmailVerified bool
+	Roles         []string
 	IDToken       string
 }
 
@@ -120,10 +121,11 @@ func (b *Bridge) Complete(ctx context.Context, client Client, flow Flow, code st
 	}
 
 	var userClaims struct {
-		Name            string `json:"name"`
-		Email           string `json:"email"`
-		EmailVerified   bool   `json:"email_verified"`
-		AuthorizedParty string `json:"azp"`
+		Name            string   `json:"name"`
+		Email           string   `json:"email"`
+		EmailVerified   bool     `json:"email_verified"`
+		AuthorizedParty string   `json:"azp"`
+		Roles           []string `json:"roles"`
 	}
 	if err := idToken.Claims(&userClaims); err != nil {
 		return Claims{}, fmt.Errorf("decode OIDC ID token claims: %w", err)
@@ -141,6 +143,7 @@ func (b *Bridge) Complete(ctx context.Context, client Client, flow Flow, code st
 	return Claims{
 		Issuer: idToken.Issuer, Subject: idToken.Subject, Name: userClaims.Name,
 		Email: userClaims.Email, EmailVerified: userClaims.EmailVerified, IDToken: rawIDToken,
+		Roles: userClaims.Roles,
 	}, nil
 }
 

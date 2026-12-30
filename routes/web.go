@@ -42,6 +42,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/memberships/update", developers.UpdateMembership).Middleware(identity.RequirePortal("developers"))
 		route.Post("/memberships/remove", developers.RemoveMembership).Middleware(identity.RequirePortal("developers"))
 		route.Post("/organizations/transfer-ownership", developers.TransferOwnership).Middleware(identity.RequirePortal("developers"))
+		route.Post("/applications/review/approve", developers.ApproveApplication).Middleware(identity.RequireRauthyAdmin())
+		route.Post("/applications/review/reject", developers.RejectApplication).Middleware(identity.RequireRauthyAdmin())
 	})
 	route.Domain(platform.APIURL.Hostname()).Group(func(route *routing.Router) {
 		route.Get("/", apiRoot)

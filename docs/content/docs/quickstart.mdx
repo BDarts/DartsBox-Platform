@@ -42,6 +42,6 @@ The resource server requires a verified Rauthy signature, exact issuer, configur
 ## Current limits
 
 - The initial API is read-only and has no pagination requirement yet.
-- App submissions remain `pending_review` until a human reviews them.
-- Rauthy client provisioning is disabled. Approval does not automatically issue client credentials.
+- App submissions remain `pending_review` until a user with the Rauthy `rauthy_admin` role reviews them at `https://developers.dartsbox.com/application-reviews`.
+- The reviewer first creates and configures the client in Rauthy, then enters its exact client ID and selects the approved scopes in the review page. Approval activates the application record; it does not create client credentials or scopes.
 - A real Rauthy staging token and consent-denial flow are required before a public API launch.

@@ -10,6 +10,8 @@ import (
 	"strings"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
+	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/internal/audit"
@@ -70,6 +72,13 @@ func Callback(r *web.Request) *web.Response {
 	if err != nil {
 		slog.ErrorContext(r, "OIDC callback could not resolve the local user", "error", err)
 		return web.Abort(http.StatusInternalServerError)
+	}
+	roles := strings.Join(claims.Roles, " ")
+	if user.RauthyRoles != roles {
+		if err := model.Update(r, &user, db.Values{"rauthy_roles": roles}); err != nil {
+			slog.ErrorContext(r, "OIDC callback could not update verified Rauthy roles", "error", err)
+			return web.Abort(http.StatusInternalServerError)
+		}
 	}
 	if err := auth.Login(r, &user, false); err != nil {
 		slog.ErrorContext(r, "OIDC callback could not start the portal session", "error", err)

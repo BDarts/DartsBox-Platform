@@ -3,4 +3,5 @@
 import { registerHalogenPage } from '@halogenhq/core/registry';
 
 registerHalogenPage('Organizations', () => import('./halogen/pages/organizations'));
+registerHalogenPage('ApplicationReviews', () => import('./halogen/pages/application-reviews'));
 registerHalogenPage('Account', () => import('./halogen/pages/account'));

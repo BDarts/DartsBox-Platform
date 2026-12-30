@@ -17,4 +17,5 @@ var All = []db.Migration{
 	{Name: "0001_01_01_000011_create_application_scope_requests_table", Run: createApplicationScopeRequestsTable},
 	{Name: "0001_01_01_000012_create_audit_events_table", Run: createAuditEventsTable},
 	{Name: "0001_01_01_000013_create_privacy_requests_table", Run: createPrivacyRequestsTable},
+	{Name: "0001_01_01_000014_add_rauthy_roles_and_application_review_fields", Run: addRauthyRolesAndApplicationReviewFields},
 }
