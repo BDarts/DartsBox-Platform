@@ -4,9 +4,10 @@
 
 - Als Dockerfile Application deployen und intern Port `8080` freigeben.
 - `accounts`, `developers` und `api` jeweils auf denselben Web-Service und Zielport 8080 routen.
+- `docs` auf einen separaten Service aus `docs/Dockerfile` mit Build-Kontext `docs/` und Zielport `3000` routen. Go-Monolith und Fumadocs werden aus demselben Repository-Stand gebaut, bleiben aber getrennte Container.
 - Die Browser-Origins bleiben HTTPS ohne `:8080`; der Port ist nur Coolifys interner Zielport.
 - Eine eigene PostgreSQL-Datenbank und einen eigenen DB-User verwenden. `DATABASE_URL` als Runtime-Variable injizieren.
-- Coolifys Proxy-CIDRs unter `PLATFORM_TRUSTED_PROXY_CIDRS` eintragen. Bis zur Bestätigung der tatsächlichen Proxy-IP vertraut die Anwendung keinen Forwarded-Headern.
+- Die tatsächlichen Coolify-/Traefik-Proxy-CIDRs unter `PLATFORM_TRUSTED_PROXY_CIDRS` eintragen. Ohne diese Freigabe ignoriert die Anwendung Forwarded-Header; ein HTTPS-Aufruf kann intern als HTTP erkannt werden und auf eine `http://`-Login-URL umleiten. Keine pauschalen Netze wie `0.0.0.0/0` eintragen.
 - Health Check: `GET /up` auf Port 8080.
 
 Die Domains in Coolify und `PLATFORM_*_URL` müssen übereinstimmen. Environment-Variablen allein richten keine Proxy-Routen ein.

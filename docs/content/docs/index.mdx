@@ -1,0 +1,26 @@
+---
+title: DartsBox Platform
+description: Accounts, developer applications, and the public DartsBox API.
+---
+
+The DartsBox Platform is a modular Laravel Go application. Accounts, Developers, and the API share one PostgreSQL database and release. Fumadocs lives in the same repository under `docs/` but builds as a separate Next.js container. Rauthy and the Darts game remain independent services.
+
+## Start here
+
+<Cards>
+  <Card title="OAuth quickstart" href="/docs/quickstart" />
+  <Card title="API reference" href="/docs/api" />
+  <Card title="Security and scopes" href="/docs/security" />
+  <Card title="Operations runbook" href="/docs/operations" />
+</Cards>
+
+## Product hosts
+
+| Product | Responsibility |
+| --- | --- |
+| Accounts | Platform profile, local preferences, privacy export and deletion requests |
+| Developers | Organizations, member roles, and manually reviewed application drafts |
+| API | Read-only, versioned JSON endpoints under `/v1` |
+| Auth | Existing Rauthy deployment and OIDC login |
+
+The API accepts only signed Rauthy access tokens issued for its configured audience. Portal cookies and ID tokens are not API credentials. Applications and scopes remain subject to manual review; developer drafts do not create Rauthy clients.

@@ -1,0 +1,33 @@
+---
+title: Security and scopes
+description: Token, session, organization, and privacy boundaries.
+---
+
+## Token boundary
+
+The API accepts only signed Rauthy access tokens. It requires the configured issuer and audience, an allowlisted signing algorithm, expiry and subject claims, `typ=at+jwt`, `client_id`, and granted scopes. The verifier obtains keys from the OIDC discovery metadata and JWKS URI. If discovery or key verification fails, requests fail closed. The client ID must also match an active reviewed application, and each route's scope must be approved for that application. Suspending an application immediately blocks API requests even while Rauthy is being updated separately.
+
+Rauthy-specific scopes must be created in Rauthy and allowlisted per client. Initial names are:
+
+- `dartsbox.identity.read`
+- `dartsbox.profile.read`
+- `dartsbox.preferences.read`
+- `dartsbox.organizations.read`
+
+The authorization request includes the configured API audience as the RFC 8707 `resource` indicator. Rauthy's Allowed Resources and the actual access-token audience must match before enabling a client.
+
+## Portal sessions
+
+Accounts and Developers use distinct OIDC clients and host-only sessions. A session carries its portal marker; a request from the other portal is rejected. Sessions are server-side and encrypted in production. The OIDC ID token is kept only in the encrypted session to support Rauthy's global logout; access and refresh tokens are not stored.
+
+The local Halogen logout ends the current portal session. The separate `POST /oidc/logout` route uses Rauthy's discovered end-session endpoint and an exact post-logout URL. Register each portal's `/signed-out` URL in the corresponding Rauthy client before relying on global logout.
+
+## Organization access
+
+Memberships are checked server-side. Roles are `owner`, `admin`, `developer`, and `viewer`. Application drafts can be created by owner, admin, or developer. The API returns only organizations joined through the verified local identity's memberships.
+
+## Privacy
+
+The Accounts portal can export the local profile cache, identity references, preferences, and organization memberships. A deletion request is recorded for manual review. Automated identity deletion is not enabled because Rauthy is authoritative and organization ownership, retention, and client dependencies need review first.
+
+Never include bearer tokens, client secrets, session cookies, or user exports in logs, support tickets, or public documentation.

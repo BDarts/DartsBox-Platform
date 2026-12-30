@@ -1,0 +1,47 @@
+---
+title: OAuth quickstart
+description: Register and use an application with the DartsBox Platform.
+---
+
+## Before you start
+
+Register an OIDC client with the DartsBox team. Public dynamic client registration is not available. Use an exact HTTPS redirect URI, request only reviewed scopes, and ask for the DartsBox API as the resource. Native loopback redirects are not enabled in the current developer MVP.
+
+After approval, the client must be configured in Rauthy with the API resource `https://api.dartsbox.com` (replace this with the environment's configured `PLATFORM_API_AUDIENCE`). DartsBox-specific scopes must also exist in Rauthy and be allowed for that client. The platform team then records the exact Rauthy client ID and approved scope set. The platform does not create clients or scopes automatically.
+
+## Authorization Code with PKCE
+
+Use Authorization Code + PKCE with `S256`. Redirect the browser to the authorization endpoint from the Rauthy discovery document, with parameters equivalent to:
+
+```text
+response_type=code
+client_id=YOUR_REGISTERED_CLIENT_ID
+redirect_uri=THE_EXACT_REGISTERED_REDIRECT_URI
+scope=openid dartsbox.profile.read
+resource=https://api.dartsbox.com
+code_challenge_method=S256
+code_challenge=BASE64URL_SHA256_OF_VERIFIER
+state=RANDOM_ONE_TIME_VALUE
+nonce=RANDOM_ONE_TIME_VALUE
+```
+
+Keep the verifier and state in the server-side login session. Exchange the returned code at Rauthy's discovered token endpoint. Never put a client secret in a browser application. Native and browser-only clients must use their appropriate public-client setup.
+
+## Call the API
+
+Send the returned **access token** as a bearer token. Do not send the ID token.
+
+```sh
+curl --fail-with-body \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  https://api.dartsbox.com/v1/me/profile
+```
+
+The resource server requires a verified Rauthy signature, exact issuer, configured API audience, valid time claims, `typ=at+jwt`, a `client_id` claim, an active reviewed application record, and the endpoint's granted scope. Requests are limited to 60 per minute per caller IP (IPv6 addresses in one `/64` share a bucket). Rate-limit responses use HTTP 429.
+
+## Current limits
+
+- The initial API is read-only and has no pagination requirement yet.
+- App submissions remain `pending_review` until a human reviews them.
+- Rauthy client provisioning is disabled. Approval does not automatically issue client credentials.
+- A real Rauthy staging token and consent-denial flow are required before a public API launch.

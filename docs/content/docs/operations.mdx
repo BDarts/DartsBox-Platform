@@ -1,0 +1,45 @@
+---
+title: Operations runbook
+description: Deploy, back up, restore, and rotate platform credentials.
+---
+
+## Deployment shape
+
+Build the Laravel Go monolith from the repository root and route Accounts, Developers, and API to container port `8080`. Build Fumadocs from the `docs/` Docker context as a separate Next.js container on port `3000`. Both sources share this repository, but Fumadocs does not receive platform database or OIDC secrets.
+
+Inject production variables through Coolify at runtime. Set a persistent `APP_KEY`, `DATABASE_URL`, encrypted database sessions, `SESSION_DOMAIN` empty, `SESSION_SECURE_COOKIE=true`, `SESSION_SAME_SITE=lax`, and `APP_DEBUG=false`. Configure only the actual proxy CIDRs. The application rejects global proxy ranges.
+
+The docs container is a separate Node 26 deployment on port `3000`. Its Meilisearch host and public search key are browser-visible build arguments (`NEXT_PUBLIC_MEILISEARCH_HOST` and `NEXT_PUBLIC_MEILISEARCH_SEARCH_KEY`); omit both to build with search disabled. The private `MEILISEARCH_ADMIN_KEY` is used only when syncing the index and must not be a Docker build argument.
+
+Run migrations once for a release before switching traffic, not in every web container. The monolith's pinned Laravel Go command is `./app migrate --force`. See the platform deploy notes for the image and release sequence.
+
+## PostgreSQL backups
+
+Enable scheduled PostgreSQL backups in the hosting environment and store encrypted copies outside the database host. Keep the retention period and responsible operator in the deployment record. A backup is not accepted until its archive can be read and restored to an isolated database.
+
+For a manual archive, use a `pg_dump` client matching the server's supported PostgreSQL major version. Load the connection string from the protected runtime environment; do not paste it into a ticket or shell history:
+
+```sh
+umask 077
+pg_dump --format=custom --no-owner --no-privileges \
+  --dbname "$DATABASE_URL" --file "dartsbox-platform-$(date -u +%Y%m%dT%H%M%SZ).dump"
+pg_restore --list dartsbox-platform-*.dump >/dev/null
+```
+
+## Restore probe
+
+Restore into a newly created, isolated PostgreSQL database with no production traffic. Never run `pg_restore --clean` against the production database as a test. Verify that migrations, user identities, memberships, and sessions are readable, then delete the isolated database. Record the backup timestamp, image release, restore duration, and result. Perform this probe before launch and on the documented recurring schedule.
+
+No production backup or restore was run from this repository workspace; that requires the deployment's protected database and storage configuration.
+
+## Credential rotation
+
+Rotate Accounts and Developers Rauthy client secrets independently. Keep the replacement in Coolify runtime variables, verify login on that portal, then revoke the old secret in Rauthy. Do not copy secrets into repository files.
+
+Changing `APP_KEY` invalidates encrypted sessions. Schedule that change as a session-expiring operation, preserve the old key only as long as the approved recovery procedure requires, and do not rotate it by simply editing a running deployment. Reauthenticate both portals after rotation.
+
+## Incident and deletion requests
+
+Disable or remove an affected client in Rauthy first when token issuance must stop. Self-contained access tokens can remain valid until expiry, so use short token lifetimes for sensitive resources and account for the configured Rauthy revocation/introspection behavior.
+
+Review deletion requests manually. Confirm the request with the account owner, transfer or close organization ownership, check registered-client dependencies and retention duties, then coordinate identity removal in Rauthy and local data removal. Record the review outcome without copying secrets or unnecessary personal data into audit metadata.

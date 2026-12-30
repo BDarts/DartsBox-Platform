@@ -14,6 +14,11 @@
 /app.exe
 /bootstrap/ssr
 /node_modules
+/docs/node_modules
+/docs/.next
+/docs/.env.local
+/docs/.env.*.local
+/docs/*.tsbuildinfo
 /public/build
 /public/hot
 /storage/framework/air

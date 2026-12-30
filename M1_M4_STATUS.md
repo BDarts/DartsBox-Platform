@@ -25,7 +25,7 @@
 
 ## M4 – Betrieb und Docs
 
-- Das Fumadocs-Projekt hat OAuth-, API-, Security- und Betriebsseiten, einen eigenen Node-26-Dockerbuild und eine separate CI. OpenAPI wird als `public/openapi/v1.yaml` kopiert; `scripts/sync-openapi-docs.sh` synchronisiert die Kopie.
+- Fumadocs liegt unter `docs/` im selben Repository und hat OAuth-, API-, Security- und Betriebsseiten sowie einen eigenen Node-26-Dockerbuild. CI prüft beide Anwendungen; OpenAPI wird als `docs/public/openapi/v1.yaml` kopiert.
 - Coolify-/Migrations-/Backup-/Restore-/Rotations-Runbook wurde ergänzt. `./app migrate --force` wurde mit der gepinnten Laravel-Go-CLI als Hilfekommando verifiziert; Migrationen wurden in Testdatenbanken ausgeführt.
 - Kein Produktionsbackup, isolierter Restore, echtes Staging-Consent, globaler Browserlogout oder Datenschutz-Löschlauf wurde aus diesem Workspace durchgeführt. Diese Abnahmen erfordern Deployment- und Rauthy-Zugriff.
 

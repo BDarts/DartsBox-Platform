@@ -1,0 +1,28 @@
+---
+title: API reference
+description: Authenticated read-only endpoints for the first API release.
+---
+
+The machine-readable contract is available at [`/openapi/v1.yaml`](/openapi/v1.yaml). Its source of truth is `DartsBox-Platform/openapi/v1.yaml`; sync it into the docs deployment when releasing a contract change. The deployed API base is `https://api.dartsbox.com/v1`; replace it with the API origin for your environment.
+
+## Authentication
+
+Use `Authorization: Bearer <access-token>`. Tokens must be signed by the configured Rauthy issuer and contain the configured API audience. The server verifies the signature through discovery JWKS and accepts the RFC 9068 access-token type `at+jwt`. ID tokens, portal sessions, and tokens for another audience receive 401.
+
+Each endpoint checks the scope in the verified token. The scope requested during authorization is not treated as a grant.
+
+## Endpoints
+
+| Method | Path | Required scope | Response |
+| --- | --- | --- | --- |
+| GET | `/me` | `dartsbox.identity.read` | Verified issuer and subject |
+| GET | `/me/profile` | `dartsbox.profile.read` | Name and verified email status |
+| GET | `/me/preferences` | `dartsbox.preferences.read` | Locale and time zone |
+| GET | `/organizations` | `dartsbox.organizations.read` | Active organizations where the subject is a member |
+| GET | `/version` | Public | Laravel Go version marker |
+
+The `dartsbox.*` scopes are DartsBox application scopes, not built-in Rauthy scopes. They must be configured and allowed in Rauthy before a client can receive them.
+
+## Error responses
+
+Authentication failures return 401, missing scopes return 403, and throttled requests return 429. API requests never redirect to a browser login page. Error bodies use the Problem Details shape.

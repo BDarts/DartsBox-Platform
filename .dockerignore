@@ -6,6 +6,11 @@ env.local.example
 .git
 .github
 node_modules
+/docs/node_modules/
+/.next/
+/docs/.next/
+docs/.next
+docs/*.tsbuildinfo
 public/build
 public/hot
 storage/framework/air

@@ -1,7 +1,7 @@
 # DartsBox Platform - Implementierungsanleitung für Codex
 
-**Stand:** 28. Dezember 2026  
-**Status:** Architekturvorgabe und schrittweiser Implementierungsauftrag; kein bereits implementiertes System.  
+**Stand:** 30. Dezember 2026
+**Status:** Verbindliche Architekturvorgabe; Implementierungsstand M0–M4 siehe `M0_STATUS.md` und `M1_M4_STATUS.md`.
 **Konfigurationsvorlage:** `.env.example` im selben Verzeichnis.
 
 ## 1. Auftrag und verbindliche Entscheidungen
@@ -11,7 +11,7 @@ Baue die zentrale DartsBox Platform als **modularen Monolithen mit Laravel Go**.
 Accounts, Developers und API sind drei öffentliche Produktoberflächen derselben Anwendung. Sie teilen eine Codebasis, interne Geschäftslogik, eine PostgreSQL-Datenbank und grundsätzlich ein gemeinsames Release. Sie sind keine drei unabhängigen Microservices.
 
 - Rauthy ist bereits installiert und bleibt der einzige Identity Provider. Aktueller Issuer: `https://auth.dartsbox.com/auth/v1/`.
-- Fumadocs bleibt ein separates Projekt und Deployment.
+- Fumadocs liegt im Unterverzeichnis `docs/` desselben Code-Repositories. Es bleibt eine separate Next.js-Anwendung, ein eigener Container und ein eigener Deployment-Service; Go-Monolith und Docs werden aus demselben Repository-Stand gebaut und gemeinsam versioniert.
 - Die eigene Darts-App bleibt ein separates Elixir/Phoenix-Projekt. Sie verwendet die öffentlichen OIDC- und API-Schnittstellen wie andere Clients.
 - Verwende bestehendes Coolify für Hosting, Reverse Proxy und TLS.
 - Verwende vorhandenes Wasabi für private Plattformdateien, falls benötigt. Rauthys vorhandener Profilbild-Bucket bleibt unabhängig.
@@ -50,7 +50,7 @@ flowchart TB
     S --> I[Rauthy Adapter]
   end
   I --> R
-  P -. OpenAPI Artefakt .-> F[Fumadocs separat]
+  P -. OpenAPI Artefakt .-> F[Fumadocs unter docs/; separater Container]
 ```
 
 Accounts und Developers rufen die Application Services direkt aus serverseitigen Handlern auf. Sie müssen keine HTTP-Anfragen an die eigene API über das Internet stellen. Die öffentliche API besitzt separate REST-Handler und eine eigene Sicherheitsgrenze, nutzt aber dieselben Services und Policies.
@@ -67,7 +67,7 @@ Die folgenden DartsBox-Domains sind vorgeschlagene Produktionswerte. Sie wurden 
 | Docs       | `https://docs.dartsbox.com`          | Fumadocs, OpenAPI-Referenz, Integrationsanleitungen                  |
 | Auth       | `https://auth.dartsbox.com/auth/v1/` | Bestehender Rauthy-Issuer, keine Routen im Monolithen                |
 
-**Wichtig:** Alle drei Monolith-Domains zeigen über Coolify auf denselben Container-Port 8080. Docs und Auth zeigen auf ihre eigenen Deployments. Ein späterer Wechsel des Rauthy-Hostnamens oder Issuers ist eine eigenständige Migrationsaufgabe, unter anderem wegen OIDC-Identitäten und Passkeys.
+**Wichtig:** Alle drei Monolith-Domains zeigen über Coolify auf denselben Container-Port 8080. `docs.dartsbox.com` zeigt auf den separat gebauten Next.js-Container aus `docs/` auf Port 3000. Auth zeigt auf Rauthys eigenes Deployment. Ein späterer Wechsel des Rauthy-Hostnamens oder Issuers ist eine eigenständige Migrationsaufgabe, unter anderem wegen OIDC-Identitäten und Passkeys.
 
 ## 3. Repository und Modulgrenzen
 
@@ -362,11 +362,11 @@ Standardmässig PostgreSQL für Sessions, Cache und Queues verwenden, sobald daf
 
 ## 10. Fumadocs und OpenAPI
 
-Fumadocs ist separat. Der Monolith publiziert `openapi/v1.yaml` als maschinenlesbaren, versionierten Vertrag. Nutze einen dokumentierten Generator, sofern das tatsächlich eingesetzte Laravel Go kompatible OpenAPI-Integration bietet. Andernfalls verwende eine gepflegte Contract-first-Spezifikation plus Tests zwischen Schema und echten HTTP-Routen.
+Fumadocs liegt unter `docs/` im Platform-Repository und wird als eigener Next.js-Container gebaut. Der Laravel-Go-Dienst publiziert `openapi/v1.yaml` als maschinenlesbaren, versionierten Vertrag; `scripts/sync-openapi-docs.sh` synchronisiert ihn nach `docs/public/openapi/v1.yaml`. Nutze einen dokumentierten Generator, sofern das tatsächlich eingesetzte Laravel Go kompatible OpenAPI-Integration bietet. Andernfalls verwende eine gepflegte Contract-first-Spezifikation plus Tests zwischen Schema und echten HTTP-Routen.
 
 - Spezifikation enthält echte Server-URLs der jeweiligen Umgebung, Security Schemes, Scopes, Fehler, Beispiele ohne PII und Pagination.
 - CI validiert die OpenAPI-Datei und erkennt inkompatible Änderungen an stabilen Endpunkten.
-- Fumadocs bezieht die Spezifikation aus einem Release-Artefakt oder einem definierten versionierten Vertrag. Öffentliche Docs benötigen keinen Zugriff auf Plattform-Secrets.
+- Docs und API-Vertrag werden aus demselben Repository-Stand gebaut. Öffentliche Docs benötigen keinen Zugriff auf Plattform-Secrets.
 - SDKs erst bei stabilen Endpunkten aus dem Vertrag ableiten. Darts-App kann mit Assent (OIDC) und einem HTTP-Client (API) integrieren.
 
 ## 11. Coolify-Deployment
@@ -397,6 +397,8 @@ https://api.dartsbox.com:8080
 
 Je nach Coolify-Version werden die Domains einzeln eingetragen oder zusammen als kommaseparierte Liste dargestellt. Der öffentliche Browser nutzt HTTPS/443 ohne `:8080`. Der Port im Coolify-Domainfeld ist das Routing-Ziel im Container und gehört **nicht** in die publizierten `PLATFORM_*_URL`-Werte.
 
+`docs.dartsbox.com` wird als eigene Coolify Application aus demselben Repository-Stand gebaut: Build-Kontext und Dockerfile-Verzeichnis `docs/`, Container-Port `3000`. Es ist ein separater Next.js-Service ohne Plattform-Datenbank- oder Rauthy-Secrets. Beide Services werden gemeinsam versioniert, aber als getrennte Container gebaut und gestartet.
+
 **Die .env-Variablen allein erzeugen keine Traefik-Domainrouten.** Verwende sie als Konfigurationsquelle der Anwendung und halte die drei Coolify-Domainzuordnungen passend. Dokumentiere dies in `deploy/README.md` und prüfe es mit einem Smoke Test. Keine selbst geschriebenen Traefik-Labels, solange Coolify die Domains verwalten kann. Falls später Docker Compose verwendet wird, alle Variablen explizit übergeben, Domains am Web-Service auswählen und niemals Worker/DB öffentlich routen.
 
 ### 11.2 Container-Build
@@ -410,7 +412,7 @@ Codex soll ein tatsächlich buildbares Multi-Stage-Dockerfile passend zum generi
 5. Web-Start über das kompilierte Binary ohne Argumente, `SERVER_HOST=0.0.0.0` und `SERVER_PORT=8080`. SIGTERM und Graceful Shutdown testen.
 6. Produktionsgeheimnisse werden erst zur Laufzeit injiziert, nicht als Build-Args. Alle Runtime-Assets und Migrationen müssen nachgewiesenermassen im finalen Image enthalten sein.
 
-Halogens eingebauten Renderer bevorzugen; ein zusätzlicher Node-SSR-Prozess ist nicht automatisch erforderlich. Fumadocs erhält sein eigenes Dockerfile im eigenen Repo.
+Halogens eingebauten Renderer bevorzugen; ein zusätzlicher Node-SSR-Prozess ist nicht automatisch erforderlich. Fumadocs erhält `docs/Dockerfile` und einen getrennten Build-Kontext; es läuft nicht im Laravel-Go-Container.
 
 ### 11.3 Datenbankmigrationen und Worker
 
@@ -526,4 +528,4 @@ Bei Implementierungsbeginn erneut prüfen und die Dokumentation der gepinnten Ve
 
 ### Zusammenfassung der Architektur
 
-Ein Code-Repository, ein Laravel-Go-Monolith, drei produktbezogene Hosts, zwei Halogen-Panels, eine eigene PostgreSQL-Datenbank, gemeinsame Fachservices und getrennte Web-/API-Sicherheitsgrenzen. Rauthy, Fumadocs und die Phoenix Darts-App bleiben unabhängig. Keine unnötige Infrastruktur. Sicherheitsrelevante Features erst nach nachweisbarer Integration freigeben.
+Ein Code-Repository mit dem Laravel-Go-Monolithen und der Fumadocs-Anwendung, drei produktbezogene Monolith-Hosts, zwei Halogen-Panels, einer eigenen PostgreSQL-Datenbank, gemeinsamen Fachservices und getrennten Web-/API-Sicherheitsgrenzen. Fumadocs bleibt ein eigener Container und Deployment-Service; Rauthy und die Phoenix Darts-App bleiben unabhängige Projekte. Keine unnötige Infrastruktur. Sicherheitsrelevante Features erst nach nachweisbarer Integration freigeben.
