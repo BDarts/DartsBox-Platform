@@ -318,7 +318,7 @@ Die API nimmt ausschliesslich für sie ausgestellte Access Tokens an, niemals ID
 
 DartsBox wird anderen Anwendungen als OIDC-Login angeboten. Sie registrieren einen eigenen Client und integrieren einen gebrandeten «Mit DartsBox anmelden»-Button. Der Button startet den normalen OIDC Authorization Code Flow mit PKCE zu Rauthy.
 
-Rauthy hat eine native Consent-Funktion. Prüfe sie auf der eingesetzten Version und aktiviere sie im separaten Rauthy-Deployment, sofern noch deaktiviert, über `CONSENT_ENABLE=true`. Das ist **keine** Variable der Laravel-Go-App. Vor Änderung Backups und Auswirkungen auf bestehende Refresh Tokens überprüfen.
+Rauthy hat eine native Consent-Funktion. Prüfe sie auf der eingesetzten Version und aktiviere sie im separaten Rauthy-Deployment, sofern noch deaktiviert, über `CONSENT_ENABLE=true`. Das ist **keine** Variable der Laravel-Go-App. Vor Änderung Backups und Auswirkungen auf bestehende Refresh Tokens überprüfen. Der normale Portal-Logout soll nur die lokale DartsBox-Sitzung beenden und Rauthy angemeldet lassen, damit eine erteilte Freigabe beim nächsten Portal-Login wiederverwendet werden kann. Vollständiger Rauthy-Logout ist eine separate bewusste Aktion; aktuelle Rauthy-Versionen können danach erneut den Consent-Block anzeigen.
 
 - Default Scopes externer Apps minimal halten (typischerweise `openid`). Default Scopes sind bei Rauthy nicht einzeln abwählbar.
 - Erlaubte Scopes pro Client beschränken. Optionale Scopes wie `profile`, `email`, `address` und `phone` explizit anfordern und Benutzer sie ablehnen lassen.

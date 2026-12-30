@@ -20,7 +20,7 @@ The authorization request includes the configured API audience as the RFC 8707 `
 
 Accounts and Developers use distinct OIDC clients and host-only sessions. A session carries its portal marker; a request from the other portal is rejected. Sessions are server-side and encrypted in production. The OIDC ID token is kept only in the encrypted session to support Rauthy's global logout; access and refresh tokens are not stored.
 
-The local Halogen logout ends the current portal session. The separate `POST /oidc/logout` route uses Rauthy's discovered end-session endpoint and an exact post-logout URL. Register each portal's `/signed-out` URL in the corresponding Rauthy client before relying on global logout.
+The usual portal logout ends only the current DartsBox portal session and keeps the Rauthy session. This lets Rauthy reuse a previously granted consent when the user signs back in. The separate `POST /oidc/logout` route ends both the DartsBox and Rauthy sessions using Rauthy's discovered end-session endpoint and an exact post-logout URL. Register each portal's `/signed-out` URL in the corresponding Rauthy client before relying on global logout. Rauthy's current consent behavior may show the consent block again after its session has ended, even if the user granted consent before.
 
 ## Organization access
 

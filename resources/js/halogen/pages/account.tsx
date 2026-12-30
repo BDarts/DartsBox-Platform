@@ -46,9 +46,10 @@ export default function Account({ props }: CustomPageProps<AccountProps>) {
                 <div className="mt-4 flex flex-wrap gap-3">
                     <a className="rounded-md border px-4 py-2 text-sm" href="/privacy/export">Download platform data</a>
                     <button className="rounded-md border px-4 py-2 text-sm" onClick={() => router.post('/privacy/deletion-request', {})}>Request account deletion</button>
-                    <button className="rounded-md border px-4 py-2 text-sm" onClick={() => router.post('/logout')}>Sign out of this portal</button>
+                    <button className="rounded-md border px-4 py-2 text-sm" onClick={() => router.post('/logout')}>Sign out of this portal (keep Rauthy session)</button>
                     <button className="rounded-md border px-4 py-2 text-sm" onClick={() => router.post('/oidc/logout')}>Sign out of DartsBox and Rauthy</button>
                 </div>
+                <p className="mt-3 text-xs text-muted-foreground">Use the first option for your usual sign-out. Rauthy stays signed in, so you can return without repeating the data-access confirmation. The second option ends the Rauthy session too.</p>
             </section>
         </div>
     );
