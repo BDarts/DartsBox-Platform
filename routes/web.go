@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/accounts"
+	"app/handlers/api/v1"
 	"app/handlers/developers"
 	"app/handlers/oidc"
 	"app/internal/identity"
@@ -50,6 +51,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	})
 }
 
-func apiRoot(*web.Request) *web.Response {
-	return web.JSON(map[string]string{"service": "DartsBox API", "status": "not_ready"})
+func apiRoot(r *web.Request) *web.Response {
+	response := web.JSON(map[string]string{"service": "DartsBox API", "status": "not_ready"})
+	return v1.WithDocumentationLink(r, response)
 }
