@@ -31,7 +31,7 @@ func Options() laravel.Options {
 		Routes: laravel.Routes{
 			Web:       routes.Web,
 			API:       routes.API,
-			APIPrefix: "/v1",
+			APIPrefix: routes.LatestAPIPrefix,
 			Channels:  routes.Channels,
 			Health:    "/up",
 		},

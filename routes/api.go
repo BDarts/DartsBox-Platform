@@ -11,6 +11,8 @@ import (
 	"app/internal/platformconfig"
 )
 
+const LatestAPIPrefix = "/v1"
+
 func API(route *routing.Router, cfg *config.Config) {
 	platform, err := platformconfig.LoadFromEnv(config.ReadEnv(config.Root()), string(cfg.App.Env))
 	if err != nil {
@@ -24,6 +26,9 @@ func API(route *routing.Router, cfg *config.Config) {
 			route.Get("/preferences", v1.Preferences)
 		})
 		route.Get("/organizations", v1.Organizations).Middleware(middleware.ThrottlePerMinute(60).WithBucket("platform-api-v1"))
+		route.Fallback(func(*web.Request) *web.Response {
+			return v1.NotFound()
+		})
 	})
 }
 

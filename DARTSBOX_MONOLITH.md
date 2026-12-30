@@ -286,6 +286,8 @@ App-Logos, verifizierte Publisher, Änderungsprüfung, Client-Rotation, Sandbox-
 
 REST + JSON, Versionierung unter `/v1`, OpenAPI als versioniertes Artefakt. Verwende stabile opaque IDs (z.B. UUID), UTC-Timestamps und konsistente Pagination. Plane einen einheitlichen Fehlervertrag (z.B. RFC 9457 Problem Details mit stabilen Fehlercodes). Keine internen ORM-Modelle oder unkontrollierten Claims serialisieren.
 
+Zur Kompatibilität leiten unversionierte API-Pfade auf dem API-Host mit HTTP 307 zur aktuellsten Version weiter. Methode und Query-Parameter bleiben erhalten. Unbekannte Pfade innerhalb der aktuellen API-Version liefern RFC-9457-Problem-Details als JSON.
+
 Initiale Routen (nur mit tatsächlich implementierter Fachlogik freischalten):
 
 | Methode | Pfad                          | Berechtigung                                                                         |

@@ -127,6 +127,10 @@ func serverError() *web.Response {
 	return problemResponse(http.StatusInternalServerError, "Internal Server Error")
 }
 
+func NotFound() *web.Response {
+	return problemResponse(http.StatusNotFound, "Not Found")
+}
+
 func problemResponse(status int, title string) *web.Response {
 	return web.JSON(problem{Type: "about:blank", Title: title, Status: status}).
 		WithStatus(status).

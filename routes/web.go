@@ -2,6 +2,7 @@ package routes
 
 import (
 	"net/http"
+	"strings"
 
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
@@ -44,6 +45,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	})
 	route.Domain(platform.APIURL.Hostname()).Group(func(route *routing.Router) {
 		route.Get("/", apiRoot)
+		route.Any("/{path...}", apiPath)
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {
@@ -58,4 +60,14 @@ func apiRoot(r *web.Request) *web.Response {
 		"documentation_url": v1.DocumentationURL(r),
 	})
 	return v1.WithDocumentationLink(r, response)
+}
+
+func apiPath(r *web.Request) *web.Response {
+	if r.URL.Path == LatestAPIPrefix || strings.HasPrefix(r.URL.Path, LatestAPIPrefix+"/") {
+		return v1.NotFound()
+	}
+
+	return web.Redirect(LatestAPIPrefix + r.URL.EscapedPath()).
+		WithQuery(r.URL.Query()).
+		WithStatus(http.StatusTemporaryRedirect)
 }

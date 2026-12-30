@@ -27,9 +27,7 @@ func (m HostBoundary) Handle(r *web.Request, next web.Next) *web.Response {
 			return web.Abort(http.StatusNotFound)
 		}
 	case strings.ToLower(m.APIHost):
-		if path != "/" && path != "/up" && path != "/v1" && !strings.HasPrefix(path, "/v1/") {
-			return web.Abort(http.StatusNotFound)
-		}
+		// Let the API and web routers handle unversioned aliases and JSON 404s.
 	default:
 		return web.Abort(http.StatusNotFound)
 	}
