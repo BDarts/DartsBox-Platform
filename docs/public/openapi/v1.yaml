@@ -19,10 +19,14 @@ paths:
     get:
       operationId: getVersion
       security: []
+      parameters:
+        - $ref: '#/components/parameters/IncludeDocs'
       summary: Runtime version marker
       responses:
         '200':
           description: Public runtime marker
+          headers:
+            Link: { $ref: '#/components/headers/DocumentationLink' }
           content:
             application/json:
               schema:
@@ -34,11 +38,15 @@ paths:
   /me:
     get:
       operationId: getMe
+      parameters:
+        - $ref: '#/components/parameters/IncludeDocs'
       summary: Minimal authenticated identity
       description: Requires the dartsbox.identity.read scope.
       responses:
         '200':
           description: Verified identity key
+          headers:
+            Link: { $ref: '#/components/headers/DocumentationLink' }
           content:
             application/json:
               schema:
@@ -53,11 +61,15 @@ paths:
   /me/profile:
     get:
       operationId: getMyProfile
+      parameters:
+        - $ref: '#/components/parameters/IncludeDocs'
       summary: Read the caller's verified profile
       description: Requires the dartsbox.profile.read scope. An unverified email is returned as an empty string.
       responses:
         '200':
           description: Profile from the latest verified Rauthy login
+          headers:
+            Link: { $ref: '#/components/headers/DocumentationLink' }
           content:
             application/json:
               schema:
@@ -76,11 +88,15 @@ paths:
   /me/preferences:
     get:
       operationId: getMyPreferences
+      parameters:
+        - $ref: '#/components/parameters/IncludeDocs'
       summary: Read the caller's local preferences
       description: Requires the dartsbox.preferences.read scope.
       responses:
         '200':
           description: Locale and time zone preferences
+          headers:
+            Link: { $ref: '#/components/headers/DocumentationLink' }
           content:
             application/json:
               schema:
@@ -95,11 +111,15 @@ paths:
   /organizations:
     get:
       operationId: listMyOrganizations
+      parameters:
+        - $ref: '#/components/parameters/IncludeDocs'
       summary: List caller's active organization memberships
       description: Requires the dartsbox.organizations.read scope.
       responses:
         '200':
           description: Active organizations visible to the caller
+          headers:
+            Link: { $ref: '#/components/headers/DocumentationLink' }
           content:
             application/json:
               schema:
@@ -116,6 +136,21 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/RateLimited' }
 components:
+  parameters:
+    IncludeDocs:
+      name: include
+      in: query
+      required: false
+      description: Set to `docs` to include the API reference in the response `Link` header.
+      schema:
+        type: string
+        example: docs
+  headers:
+    DocumentationLink:
+      description: Present only when `include=docs` was requested.
+      schema:
+        type: string
+      example: '<https://docs.dartsbox.com/docs/api>; rel="help"'
   securitySchemes:
     bearerAccessToken:
       type: http

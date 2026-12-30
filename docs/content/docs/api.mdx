@@ -23,6 +23,8 @@ Each endpoint checks the scope in the verified token. The scope requested during
 
 The `dartsbox.*` scopes are DartsBox application scopes, not built-in Rauthy scopes. They must be configured and allowed in Rauthy before a client can receive them.
 
+Add `?include=docs` to any endpoint request to receive the API reference URL in the HTTP `Link` response header (`rel="help"`). Without this query parameter, response headers and JSON response shapes are unchanged.
+
 ## Error responses
 
 Authentication failures return 401, missing scopes return 403, and throttled requests return 429. API requests never redirect to a browser login page. Error bodies use the Problem Details shape.

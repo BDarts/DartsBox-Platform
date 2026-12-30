@@ -52,9 +52,8 @@ func Load(getenv func(string) string, appEnv string) (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-
 	hosts := map[string]string{}
-	for name, origin := range map[string]*url.URL{"accounts": accounts, "developers": developers, "api": api} {
+	for name, origin := range map[string]*url.URL{"accounts": accounts, "developers": developers, "api": api, "docs": docs} {
 		host := strings.ToLower(origin.Hostname())
 		if other, exists := hosts[host]; exists {
 			return Config{}, fmt.Errorf("platform %s and %s URLs must use different hosts", other, name)

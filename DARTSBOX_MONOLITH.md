@@ -367,6 +367,7 @@ Fumadocs liegt unter `docs/` im Platform-Repository und wird als eigener Next.js
 - Spezifikation enthält echte Server-URLs der jeweiligen Umgebung, Security Schemes, Scopes, Fehler, Beispiele ohne PII und Pagination.
 - CI validiert die OpenAPI-Datei und erkennt inkompatible Änderungen an stabilen Endpunkten.
 - Docs und API-Vertrag werden aus demselben Repository-Stand gebaut. Öffentliche Docs benötigen keinen Zugriff auf Plattform-Secrets.
+- API-Clients können mit `?include=docs` optional einen `Link: rel="help"` auf die API-Referenz anfordern; die URL kommt aus `PLATFORM_DOCS_URL`.
 - SDKs erst bei stabilen Endpunkten aus dem Vertrag ableiten. Darts-App kann mit Assent (OIDC) und einem HTTP-Client (API) integrieren.
 
 ## 11. Coolify-Deployment

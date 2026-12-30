@@ -19,7 +19,7 @@ func Me(r *web.Request) *web.Response {
 	if response != nil {
 		return response
 	}
-	return web.JSON(map[string]string{"issuer": actor.Issuer, "subject": actor.Subject})
+	return WithDocumentationLink(r, web.JSON(map[string]string{"issuer": actor.Issuer, "subject": actor.Subject}))
 }
 
 func Profile(r *web.Request) *web.Response {
@@ -31,11 +31,11 @@ func Profile(r *web.Request) *web.Response {
 	if response != nil {
 		return response
 	}
-	return web.JSON(map[string]any{
+	return WithDocumentationLink(r, web.JSON(map[string]any{
 		"name":           user.Name,
 		"email":          user.Email,
 		"email_verified": user.EmailVerifiedAt != nil,
-	}).WithHeader("Cache-Control", "no-store")
+	}).WithHeader("Cache-Control", "no-store"))
 }
 
 func Preferences(r *web.Request) *web.Response {
@@ -56,7 +56,7 @@ func Preferences(r *web.Request) *web.Response {
 			return serverError()
 		}
 	}
-	return web.JSON(preference).WithHeader("Cache-Control", "no-store")
+	return WithDocumentationLink(r, web.JSON(preference).WithHeader("Cache-Control", "no-store"))
 }
 
 func Organizations(r *web.Request) *web.Response {
@@ -80,7 +80,7 @@ func Organizations(r *web.Request) *web.Response {
 		}
 		organizations = append(organizations, map[string]any{"id": organization.ID, "name": organization.Name, "slug": organization.Slug, "role": membership.Role})
 	}
-	return web.JSON(organizations).WithHeader("Cache-Control", "no-store")
+	return WithDocumentationLink(r, web.JSON(organizations).WithHeader("Cache-Control", "no-store"))
 }
 
 type problem struct {

@@ -14,6 +14,7 @@
 - Tokens benötigen Rauthy-Signatur via Discovery-JWKS, erlaubten Algorithmus, exakten Issuer, API-Audience, gültige Zeitclaims, `typ=at+jwt`, `sub`, `client_id`, Endpoint-Scope und eine aktive Plattform-App mit freigegebenem Scope.
 - Nur synthetische EdDSA-Keys wurden für akzeptierte und negative Tokenfälle verwendet. Es wurde kein echtes Rauthy-Staging-Access-Token und keine Consent-Ablehnung getestet.
 - OpenAPI 3.1 liegt in `openapi/v1.yaml`; Redocly lintet den Vertrag. Plattform-Login fordert kein API-Resource an, weil die Portalclients keine API-Tokens benötigen. Externe Clients fordern das konfigurierte `resource` selbst an.
+- API-Responses können mit `?include=docs` optional den Docs-Link als `Link: rel="help"`-Header zurückgeben; die Basis-URL ist `PLATFORM_DOCS_URL`.
 - Limits sind 60 Requests pro Minute pro IP; Framework-IPv6-Buckets umfassen jeweils ein `/64`.
 
 ## M3 – Developers
