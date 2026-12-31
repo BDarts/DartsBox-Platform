@@ -46,6 +46,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/applications/review/reject", developers.RejectApplication).Middleware(identity.RequireRauthyAdmin())
 	})
 	route.Domain(platform.APIURL.Hostname()).Group(func(route *routing.Router) {
+		route.Get("/login", oidc.APIBrowserLogin)
+		route.Get("/oidc/api/callback", oidc.APIBrowserCallback)
+		route.Post("/oidc/api/logout", oidc.APIBrowserLogout)
+	})
+	route.Domain(platform.APIURL.Hostname()).Group(func(route *routing.Router) {
 		route.Get("/", apiRoot)
 		route.Any("/{path...}", apiPath)
 	})

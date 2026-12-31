@@ -5,7 +5,7 @@ description: Token, session, organization, and privacy boundaries.
 
 ## Token boundary
 
-The API accepts only signed Rauthy access tokens. It requires the configured issuer and audience, an allowlisted signing algorithm, expiry and subject claims, `typ=at+jwt`, `client_id`, and granted scopes. The verifier obtains keys from the OIDC discovery metadata and JWKS URI. If discovery or key verification fails, requests fail closed. The client ID must also match an active reviewed application, and each route's scope must be approved for that application. Suspending an application immediately blocks API requests even while Rauthy is being updated separately.
+The API accepts signed Rauthy access tokens. It requires the configured issuer and audience, an allowlisted signing algorithm, expiry and subject claims, `typ=at+jwt`, `client_id`, and granted scopes. The verifier obtains keys from the OIDC discovery metadata and JWKS URI. If discovery or key verification fails, requests fail closed. Third-party client IDs must match an active reviewed application, and each route's scope must be approved for that application. The first-party Accounts client is explicitly trusted for `dartsbox.identity.read` and `dartsbox.profile.read` so signed-in users can inspect their own data. Direct browser navigation to the API has a separate host-only, encrypted session that stores the resulting access token server-side; Accounts/Developers portal cookies are never used as API credentials. Suspending an application immediately blocks API requests even while Rauthy is being updated separately.
 
 Rauthy-specific scopes must be created in Rauthy and allowlisted per client. Initial names are:
 

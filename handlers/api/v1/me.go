@@ -3,6 +3,7 @@ package v1
 import (
 	"errors"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"go.laravel.com/db"
@@ -19,7 +20,23 @@ func Me(r *web.Request) *web.Response {
 	if response != nil {
 		return response
 	}
-	return WithDocumentationLink(r, web.JSON(map[string]string{"issuer": actor.Issuer, "subject": actor.Subject}))
+	result := map[string]any{"issuer": actor.Issuer, "subject": actor.Subject}
+	if actor.HasScope("dartsbox.profile.read") {
+		allowed, err := clientCanUseScope(r, actor, "dartsbox.profile.read")
+		if err != nil {
+			return serverError()
+		}
+		if allowed {
+			user, response := userFor(r, actor)
+			if response != nil {
+				return response
+			}
+			result["name"] = user.Name
+			result["email"] = user.Email
+			result["email_verified"] = user.EmailVerifiedAt != nil
+		}
+	}
+	return WithDocumentationLink(r, web.JSON(result).WithHeader("Cache-Control", "no-store"))
 }
 
 func Profile(r *web.Request) *web.Response {
@@ -91,17 +108,37 @@ type problem struct {
 
 func actorFor(r *web.Request, requiredScope string) (authorization.Actor, *web.Response) {
 	header := r.Header.Get("Authorization")
-	if !strings.HasPrefix(header, "Bearer ") || strings.TrimSpace(strings.TrimPrefix(header, "Bearer ")) == "" {
+	fromBrowserSession := false
+	rawToken := ""
+	if header != "" {
+		if !strings.HasPrefix(header, "Bearer ") || strings.TrimSpace(strings.TrimPrefix(header, "Bearer ")) == "" {
+			return authorization.Actor{}, problemResponse(http.StatusUnauthorized, "Unauthorized")
+		}
+		rawToken = strings.TrimSpace(strings.TrimPrefix(header, "Bearer "))
+	} else if r.HasSession() {
+		rawToken, _ = r.Session().Get("platform.api.access_token").(string)
+		fromBrowserSession = rawToken != ""
+	}
+	if rawToken == "" {
+		if browserNavigation(r) {
+			return authorization.Actor{}, browserLoginRedirect(r)
+		}
 		return authorization.Actor{}, problemResponse(http.StatusUnauthorized, "Unauthorized")
 	}
-	actor, err := services.From(r).Tokens.Verify(r, strings.TrimPrefix(header, "Bearer "))
+	actor, err := services.From(r).Tokens.Verify(r, rawToken)
 	if err != nil {
+		if fromBrowserSession {
+			r.Session().Forget("platform.api.access_token")
+			if browserNavigation(r) {
+				return authorization.Actor{}, browserLoginRedirect(r)
+			}
+		}
 		return authorization.Actor{}, problemResponse(http.StatusUnauthorized, "Unauthorized")
 	}
 	if !actor.HasScope(requiredScope) {
 		return authorization.Actor{}, problemResponse(http.StatusForbidden, "Forbidden")
 	}
-	allowed, err := authorization.ClientCanUseScope(r, actor, requiredScope)
+	allowed, err := clientCanUseScope(r, actor, requiredScope)
 	if err != nil {
 		return authorization.Actor{}, serverError()
 	}
@@ -109,6 +146,24 @@ func actorFor(r *web.Request, requiredScope string) (authorization.Actor, *web.R
 		return authorization.Actor{}, problemResponse(http.StatusForbidden, "Application is not active for this scope")
 	}
 	return actor, nil
+}
+
+func clientCanUseScope(r *web.Request, actor authorization.Actor, scope string) (bool, error) {
+	if actor.ClientID == services.From(r).Platform.AccountsOIDC.ID &&
+		(scope == "dartsbox.identity.read" || scope == "dartsbox.profile.read") {
+		return true, nil
+	}
+	return authorization.ClientCanUseScope(r, actor, scope)
+}
+
+func browserNavigation(r *web.Request) bool {
+	return r.Method == http.MethodGet && strings.Contains(r.Header.Get("Accept"), "text/html")
+}
+
+func browserLoginRedirect(r *web.Request) *web.Response {
+	return web.Redirect("/login?return_to="+url.QueryEscape(r.URL.RequestURI())).
+		WithStatus(http.StatusFound).
+		WithHeader("Cache-Control", "no-store")
 }
 
 func userFor(r *web.Request, actor authorization.Actor) (*models.User, *web.Response) {

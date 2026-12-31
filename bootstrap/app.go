@@ -50,6 +50,9 @@ func Options() laravel.Options {
 			})
 
 			m.Web.Append(auth.Session[models.User]{})
+			// The API host uses its own encrypted, host-only session only for the
+			// browser OIDC flow. API clients with Authorization headers remain stateless.
+			m.StatefulAPI = true
 
 			m.Web.Append(inertia.Middleware{
 				Share:     share,

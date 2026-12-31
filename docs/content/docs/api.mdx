@@ -7,7 +7,7 @@ The machine-readable contract is available at [`/openapi/v1.yaml`](/openapi/v1.y
 
 ## Authentication
 
-Use `Authorization: Bearer <access-token>`. Tokens must be signed by the configured Rauthy issuer and contain the configured API audience. The server verifies the signature through discovery JWKS and accepts the RFC 9068 access-token type `at+jwt`. ID tokens, portal sessions, and tokens for another audience receive 401.
+API clients use `Authorization: Bearer <access-token>`. Tokens must be signed by the configured Rauthy issuer and contain the configured API audience. The server verifies the signature through discovery JWKS and accepts the RFC 9068 access-token type `at+jwt`. ID tokens, Accounts/Developers portal cookies, and tokens for another audience receive 401. For direct browser navigation, the API host starts an OIDC login using the DartsBox Accounts Rauthy client, then stores the resulting API access token in its own encrypted, host-only session. This browser flow does not share portal cookies or change bearer authentication for API clients.
 
 Each endpoint checks the scope in the verified token. The scope requested during authorization is not treated as a grant.
 
@@ -15,7 +15,7 @@ Each endpoint checks the scope in the verified token. The scope requested during
 
 | Method | Path | Required scope | Response |
 | --- | --- | --- | --- |
-| GET | `/me` | `dartsbox.identity.read` | Verified issuer and subject |
+| GET | `/me` | `dartsbox.identity.read` | Verified issuer and subject; name and email are included when `dartsbox.profile.read` is also granted |
 | GET | `/me/profile` | `dartsbox.profile.read` | Name and verified email status |
 | GET | `/me/preferences` | `dartsbox.preferences.read` | Locale and time zone |
 | GET | `/organizations` | `dartsbox.organizations.read` | Active organizations where the subject is a member |
@@ -23,7 +23,7 @@ Each endpoint checks the scope in the verified token. The scope requested during
 
 The `dartsbox.*` scopes are DartsBox application scopes, not built-in Rauthy scopes. They must be configured and allowed in Rauthy before a client can receive them.
 
-The API reference is published at `https://docs.dartsbox.com/api`. The API root at `https://api.dartsbox.com/` always returns this URL in its `documentation_url` field. Its origin is built from the Platform's `PLATFORM_DOCS_URL` setting. On versioned API endpoints, add `?include=docs` to receive the same URL in the HTTP `Link` response header (`rel="help"`). Without this query parameter, versioned endpoint response headers and JSON shapes are unchanged.
+The API reference is published at `https://docs.dartsbox.com/api`. The API root at `https://api.dartsbox.com/` always returns this URL in its `documentation_url` field. Its origin is built from the Platform's `PLATFORM_DOCS_URL` setting. On versioned API endpoints, add `?include=docs` to receive the same URL in the HTTP `Link` response header (`rel="help"`).
 
 Unversioned API paths such as `https://api.dartsbox.com/me` redirect with HTTP 307 to the current version, currently `/v1/me`. The redirect preserves the HTTP method and query parameters. Unknown paths under `/v1` return an `application/problem+json` 404 response.
 
@@ -31,4 +31,4 @@ Set `PLATFORM_DOCS_URL` to the public Docs origin, for example `https://docs.dar
 
 ## Error responses
 
-Authentication failures return 401, missing scopes return 403, and throttled requests return 429. API requests never redirect to a browser login page. Error bodies use the Problem Details shape.
+Authentication failures return 401, missing scopes return 403, and throttled requests return 429. Requests without an `Authorization` header redirect to browser login only when the request is a top-level HTML navigation; API clients continue to receive JSON 401 responses. Error bodies use the Problem Details shape.

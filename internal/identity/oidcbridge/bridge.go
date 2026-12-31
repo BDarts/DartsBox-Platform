@@ -29,13 +29,15 @@ type Flow struct {
 }
 
 type Claims struct {
-	Issuer        string
-	Subject       string
-	Name          string
-	Email         string
-	EmailVerified bool
-	Roles         []string
-	IDToken       string
+	Issuer            string
+	Subject           string
+	Name              string
+	Email             string
+	EmailVerified     bool
+	Roles             []string
+	IDToken           string
+	AccessToken       string
+	AccessTokenExpiry time.Time
 }
 
 type Bridge struct {
@@ -143,7 +145,8 @@ func (b *Bridge) Complete(ctx context.Context, client Client, flow Flow, code st
 	return Claims{
 		Issuer: idToken.Issuer, Subject: idToken.Subject, Name: userClaims.Name,
 		Email: userClaims.Email, EmailVerified: userClaims.EmailVerified, IDToken: rawIDToken,
-		Roles: userClaims.Roles,
+		Roles:       userClaims.Roles,
+		AccessToken: token.AccessToken, AccessTokenExpiry: token.Expiry,
 	}, nil
 }
 

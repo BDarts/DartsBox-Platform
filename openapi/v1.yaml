@@ -8,7 +8,9 @@ info:
   description: |
     Initial read-only API. User data is returned only for a verified Rauthy
     access token issued for the DartsBox API audience and carrying the route's
-    scope. The platform does not accept ID tokens or browser sessions here.
+    scope. For direct browser navigation, the API host can establish its own
+    encrypted session and use a server-stored access token. Portal cookies are
+    not accepted as API credentials.
     Unversioned paths redirect to the current version using HTTP 307. Unknown
     paths below this version return application/problem+json.
 servers:
@@ -42,11 +44,11 @@ paths:
       operationId: getMe
       parameters:
         - $ref: '#/components/parameters/IncludeDocs'
-      summary: Minimal authenticated identity
-      description: Requires the dartsbox.identity.read scope.
+      summary: Authenticated identity and optional profile
+      description: Requires dartsbox.identity.read. Name and email are included only when dartsbox.profile.read is also granted and approved. Top-level HTML navigation starts the Accounts OIDC flow if no API session or Bearer token is present.
       responses:
         '200':
-          description: Verified identity key
+          description: Verified identity key and optionally profile data
           headers:
             Link: { $ref: '#/components/headers/DocumentationLink' }
           content:
@@ -56,11 +58,16 @@ paths:
                 properties:
                   issuer: { type: string, format: uri }
                   subject: { type: string }
+                  name: { type: string }
+                  email: { type: string }
+                  email_verified: { type: boolean }
                 required: [issuer, subject]
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/RateLimited' }
+        '302':
+          description: Browser navigation redirects to the Accounts OIDC login flow when no API session is present.
   /me/profile:
     get:
       operationId: getMyProfile

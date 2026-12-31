@@ -12,9 +12,10 @@ import (
 )
 
 type Services struct {
-	Platform platformconfig.Config
-	OIDC     *oidcbridge.Bridge
-	Tokens   *authorization.AccessTokenVerifier
+	Platform       platformconfig.Config
+	OIDC           *oidcbridge.Bridge
+	APIBrowserOIDC *oidcbridge.Bridge
+	Tokens         *authorization.AccessTokenVerifier
 }
 
 func New(env *config.Env, app *laravel.App) Services {
@@ -26,7 +27,10 @@ func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		Platform: platform,
 		OIDC:     oidcbridge.New(platform.OIDCIssuer, platform.OIDCScopes),
-		Tokens:   authorization.NewAccessTokenVerifier(platform.OIDCIssuer, platform.APIAudience),
+		APIBrowserOIDC: oidcbridge.NewWithResource(platform.OIDCIssuer, []string{
+			"openid", "profile", "email", "dartsbox.identity.read", "dartsbox.profile.read",
+		}, platform.APIAudience),
+		Tokens: authorization.NewAccessTokenVerifier(platform.OIDCIssuer, platform.APIAudience),
 	}
 }
 

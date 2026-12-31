@@ -9,6 +9,8 @@ Register an OIDC client with the DartsBox team. Public dynamic client registrati
 
 After approval, the client must be configured in Rauthy with the API resource `https://api.dartsbox.com` (replace this with the environment's configured `PLATFORM_API_AUDIENCE`). DartsBox-specific scopes must also exist in Rauthy and be allowed for that client. The platform team then records the exact Rauthy client ID and approved scope set. The platform does not create clients or scopes automatically.
 
+To open `https://api.dartsbox.com/v1/me` directly in a browser, the existing Accounts Rauthy client must additionally allow the exact redirect URI `https://api.dartsbox.com/oidc/api/callback`, the API resource `https://api.dartsbox.com`, and the scopes `dartsbox.identity.read` and `dartsbox.profile.read`. Replace the public origin for other environments. Browser login starts at `https://api.dartsbox.com/login`, uses Rauthy SSO, and stores its API access token only in the API host's encrypted session. A browser visit to `/v1/me` returns identity details and, when the profile scope is granted, name and email. Other API clients still need a Bearer token.
+
 ## Authorization Code with PKCE
 
 Use Authorization Code + PKCE with `S256`. Redirect the browser to the authorization endpoint from the Rauthy discovery document, with parameters equivalent to:

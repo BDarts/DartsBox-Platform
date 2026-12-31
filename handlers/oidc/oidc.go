@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"go.laravel.com/auth"
@@ -22,6 +23,13 @@ import (
 )
 
 const flowKey = "platform.oidc.flow"
+const apiBrowserFlowKey = "platform.api.oidc.flow"
+const apiBrowserAccessTokenKey = "platform.api.access_token"
+
+type apiBrowserLoginSession struct {
+	Flow     oidcbridge.Flow `json:"flow"`
+	ReturnTo string          `json:"return_to"`
+}
 
 type loginSession struct {
 	Portal string          `json:"portal"`
@@ -61,6 +69,7 @@ func Callback(r *web.Request) *web.Response {
 		return web.Abort(http.StatusBadRequest)
 	}
 	if r.URL.Query().Get("error") != "" {
+		slog.WarnContext(r, "Rauthy denied the portal login", "oidc_error", r.URL.Query().Get("error"))
 		return web.Abort(http.StatusUnauthorized)
 	}
 
@@ -93,6 +102,81 @@ func Callback(r *web.Request) *web.Response {
 	r.Session().Put("platform.oidc.id_token", claims.IDToken)
 
 	return web.Redirect("/").WithHeader("Cache-Control", "no-store")
+}
+
+// APIBrowserLogin starts an interactive OIDC flow for direct browser navigation
+// to an API endpoint. The API host gets its own encrypted session; portal cookies
+// are never shared with the API host.
+func APIBrowserLogin(r *web.Request) *web.Response {
+	service := services.From(r)
+	flow, err := newFlow()
+	if err != nil {
+		return web.Abort(http.StatusInternalServerError)
+	}
+	returnTo := safeAPIReturnTo(r.URL.Query().Get("return_to"))
+	r.Session().Put(apiBrowserFlowKey, apiBrowserLoginSession{Flow: flow, ReturnTo: returnTo})
+	client := service.Platform.AccountsOIDC
+	client.RedirectURL = service.Platform.APIURL.String() + "/oidc/api/callback"
+	redirect, err := service.APIBrowserOIDC.AuthorizationURL(r, oidcbridge.Client{
+		ID: client.ID, Secret: client.Secret, RedirectURL: client.RedirectURL,
+	}, flow)
+	if err != nil {
+		r.Session().Forget(apiBrowserFlowKey)
+		return web.Abort(http.StatusServiceUnavailable)
+	}
+	return web.Redirect(redirect).WithHeader("Cache-Control", "no-store")
+}
+
+func APIBrowserCallback(r *web.Request) *web.Response {
+	service := services.From(r)
+	flow, exists := r.Session().Pull[apiBrowserLoginSession](apiBrowserFlowKey)
+	if !exists || flow.Flow.State == "" || subtle.ConstantTimeCompare([]byte(flow.Flow.State), []byte(r.URL.Query().Get("state"))) != 1 {
+		return web.Abort(http.StatusBadRequest)
+	}
+	if r.URL.Query().Get("error") != "" {
+		slog.WarnContext(r, "Rauthy denied the API browser login", "oidc_error", r.URL.Query().Get("error"))
+		return web.Abort(http.StatusUnauthorized)
+	}
+	client := service.Platform.AccountsOIDC
+	client.RedirectURL = service.Platform.APIURL.String() + "/oidc/api/callback"
+	claims, err := service.APIBrowserOIDC.Complete(r, oidcbridge.Client{
+		ID: client.ID, Secret: client.Secret, RedirectURL: client.RedirectURL,
+	}, flow.Flow, r.URL.Query().Get("code"))
+	if err != nil {
+		slog.ErrorContext(r, "API browser OIDC callback failed", "error", err)
+		return web.Abort(http.StatusUnauthorized)
+	}
+	if claims.AccessToken == "" {
+		slog.ErrorContext(r, "API browser OIDC callback returned no access token")
+		return web.Abort(http.StatusUnauthorized)
+	}
+	actor, err := service.Tokens.Verify(r, claims.AccessToken)
+	if err != nil || actor.ClientID != client.ID || !actor.HasScope("dartsbox.identity.read") {
+		slog.ErrorContext(r, "API browser OIDC callback returned an access token without the required API audience, client, or identity scope", "error", err)
+		return web.Abort(http.StatusUnauthorized)
+	}
+	if _, err := identity.UserFor(r, claims.Issuer, claims.Subject, claims.Name, claims.Email, claims.EmailVerified); err != nil {
+		slog.ErrorContext(r, "API browser OIDC callback could not resolve the local user", "error", err)
+		return web.Abort(http.StatusInternalServerError)
+	}
+	r.Session().Put(apiBrowserAccessTokenKey, claims.AccessToken)
+	return web.Redirect(safeAPIReturnTo(flow.ReturnTo)).WithHeader("Cache-Control", "no-store")
+}
+
+func APIBrowserLogout(r *web.Request) *web.Response {
+	if r.HasSession() {
+		r.Session().Forget(apiBrowserAccessTokenKey)
+		r.Session().Forget(apiBrowserFlowKey)
+	}
+	return web.Redirect("/").WithHeader("Cache-Control", "no-store")
+}
+
+func safeAPIReturnTo(raw string) string {
+	parsed, err := url.ParseRequestURI(raw)
+	if err != nil || parsed.IsAbs() || parsed.Host != "" || !strings.HasPrefix(parsed.Path, "/v1/") || strings.HasPrefix(parsed.Path, "//") {
+		return "/v1/me"
+	}
+	return parsed.RequestURI()
 }
 
 func LogoutLocal(r *web.Request) *web.Response {
