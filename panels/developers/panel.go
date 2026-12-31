@@ -26,6 +26,7 @@ func Panel() *halogen.Panel[models.User] {
 		BrandName("DartsBox Developers").
 		Domain(platform.DevelopersURL.Hostname()).
 		Path("/").
+		Theme("/build/halogen/theme.css").
 		WithoutLogin().
 		CustomPages(halogen.NewCustomPage(OrganizationsPage{}), halogen.NewCustomPage(ApplicationReviewsPage{})).
 		AssetModules(halogen.NewAssetModule(react.New(), "/build/halogen-extensions/extensions.js").Pages("Organizations", "ApplicationReviews")).

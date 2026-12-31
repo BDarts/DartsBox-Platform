@@ -1,0 +1,123 @@
+/*
+ * The panel's stylesheet, which `Panel::theme` loads in place of Halogen's own. It imports Halogen's stylesheet, with
+ * the design tokens and every class of Halogen's components, and Tailwind compiles it with the
+ * classes of your components in one pass, so that `bg-primary`, `text-muted-foreground` or `p-4` follow the panel's
+ * colors, fonts, density and light and dark modes, and every utility sits in Tailwind's own order. The tokens keep
+ * shadcn/ui's names, so a component written for shadcn/ui draws in the panel's colors. Override a token under `:root`
+ * or `.dark` below the import, such as `--radius` or `--primary`.
+ *
+ * The import stays the first rule: Halogen's stylesheet declares UI SDK's `ui-sdk` cascade layer before any other, so
+ * that the components' own CSS sits under every class of Halogen's and yours.
+ *
+ * Build it with `npx @tailwindcss/cli -i resources/css/halogen/theme.css -o public/build/halogen/theme.css --minify`, and again whenever Halogen or one of your components changes.
+ */
+
+@import '@halogenhq/react/app.css';
+
+/* Your components and custom elements, whose classes Tailwind compiles beside Halogen's. */
+@source '../../js/halogen';
+@source '../../../public/halogen';
+
+:root {
+    --btn-text: hsla(0, 0%, 100%, 1);
+    --theme-sun: hsla(200.54, 75.41%, 52.16%, 1);
+    --theme-moon: hsla(201, 75%, 35%, 1);
+    --text: #364049;
+    --text-high: #181f25;
+    --bg: #f9fafb;
+    --bg-high: #edf0f3;
+    --action: #166d9c;
+    --brand-accent: #1877aa;
+    --error: #b81e1e;
+
+    --radius: 8px;
+    --background: var(--bg);
+    --foreground: var(--text-high);
+    --card: var(--bg);
+    --card-foreground: var(--text-high);
+    --popover: var(--bg);
+    --popover-foreground: var(--text-high);
+    --primary: var(--action);
+    --primary-foreground: var(--btn-text);
+    --primary-text: var(--action);
+    --primary-hover: var(--brand-accent);
+    --secondary: var(--bg-high);
+    --secondary-foreground: var(--text-high);
+    --muted: var(--bg-high);
+    --muted-foreground: var(--text);
+    --accent: var(--bg-high);
+    --accent-foreground: var(--text-high);
+    --destructive: var(--error);
+    --border: color-mix(in srgb, var(--text) 18%, var(--bg));
+    --input: color-mix(in srgb, var(--text) 32%, var(--bg));
+    --control: var(--text);
+    --ring: var(--action);
+}
+
+.dark {
+    --btn-text: hsla(0, 0%, 0%, 1);
+    --theme-sun: hsla(200.54, 75.41%, 52.16%, 1);
+    --theme-moon: hsla(201, 75%, 66%, 1);
+    --text: #bec7cf;
+    --text-high: #f0f2f5;
+    --bg: #131a20;
+    --bg-high: #212931;
+    --action: #29a0e0;
+    --brand-accent: #67bce9;
+    --error: #ed6e6e;
+
+    --background: var(--bg);
+    --foreground: var(--text-high);
+    --card: var(--bg-high);
+    --card-foreground: var(--text-high);
+    --popover: var(--bg-high);
+    --popover-foreground: var(--text-high);
+    --primary: var(--action);
+    --primary-foreground: var(--btn-text);
+    --primary-text: var(--brand-accent);
+    --primary-hover: var(--brand-accent);
+    --secondary: var(--bg-high);
+    --secondary-foreground: var(--text-high);
+    --muted: var(--bg-high);
+    --muted-foreground: var(--text);
+    --accent: var(--bg-high);
+    --accent-foreground: var(--text-high);
+    --destructive: var(--error);
+    --border: color-mix(in srgb, var(--text) 18%, var(--bg));
+    --input: color-mix(in srgb, var(--text) 32%, var(--bg));
+    --control: var(--text);
+    --ring: var(--brand-accent);
+}
+
+@layer base {
+    :is(
+        a[href],
+        button:not(:disabled),
+        input[type='button']:not(:disabled),
+        input[type='checkbox']:not(:disabled),
+        input[type='radio']:not(:disabled),
+        input[type='reset']:not(:disabled),
+        input[type='submit']:not(:disabled),
+        select:not(:disabled),
+        summary,
+        [role='button'],
+        [role='checkbox'],
+        [role='combobox'],
+        [role='link'],
+        [role='menuitem'],
+        [role='menuitemcheckbox'],
+        [role='menuitemradio'],
+        [role='option'],
+        [role='radio'],
+        [role='slider'],
+        [role='switch'],
+        [role='tab'],
+        [role='treeitem']
+    ) {
+        cursor: pointer;
+    }
+
+    :is(button:disabled, input:disabled, select:disabled) {
+        cursor: not-allowed;
+    }
+}
