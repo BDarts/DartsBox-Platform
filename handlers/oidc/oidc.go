@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 
 	"go.laravel.com/auth"
@@ -16,6 +17,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/internal/audit"
+	"app/internal/authorization"
 	"app/internal/identity"
 	"app/internal/identity/oidcbridge"
 	"app/internal/platformconfig"
@@ -151,8 +153,17 @@ func APIBrowserCallback(r *web.Request) *web.Response {
 		return web.Abort(http.StatusUnauthorized)
 	}
 	actor, err := service.Tokens.Verify(r, claims.AccessToken)
-	if err != nil || actor.ClientID != client.ID || !actor.HasScope("dartsbox.identity.read") {
+	if err != nil {
 		slog.ErrorContext(r, "API browser OIDC callback returned an access token without the required API audience, client, or identity scope", "error", err)
+		return web.Abort(http.StatusUnauthorized)
+	}
+	if actor.ClientID != client.ID || !actor.HasScope("dartsbox.identity.read") {
+		slog.ErrorContext(r, "API browser OIDC callback access token claims do not match the configured client or required identity scope",
+			"token_client_id", actor.ClientID,
+			"expected_client_id", client.ID,
+			"identity_scope_granted", actor.HasScope("dartsbox.identity.read"),
+			"granted_scopes", strings.Join(sortedActorScopes(actor), " "),
+		)
 		return web.Abort(http.StatusUnauthorized)
 	}
 	if _, err := identity.UserFor(r, claims.Issuer, claims.Subject, claims.Name, claims.Email, claims.EmailVerified); err != nil {
@@ -161,6 +172,15 @@ func APIBrowserCallback(r *web.Request) *web.Response {
 	}
 	r.Session().Put(apiBrowserAccessTokenKey, claims.AccessToken)
 	return web.Redirect(safeAPIReturnTo(flow.ReturnTo)).WithHeader("Cache-Control", "no-store")
+}
+
+func sortedActorScopes(actor authorization.Actor) []string {
+	scopes := make([]string, 0, len(actor.Scopes))
+	for scope := range actor.Scopes {
+		scopes = append(scopes, scope)
+	}
+	slices.Sort(scopes)
+	return scopes
 }
 
 func APIBrowserLogout(r *web.Request) *web.Response {
