@@ -24,7 +24,7 @@ export default function Account({ props }: CustomPageProps<AccountProps>) {
                     <div><dt className="text-muted-foreground">Email</dt><dd>{props.email || 'No verified email shared'}</dd></div>
                     <div><dt className="text-muted-foreground">Verification</dt><dd>{props.email_verified ? 'Verified by Rauthy' : 'Not verified'}</dd></div>
                 </dl>
-                <p className="mt-5 text-sm text-muted-foreground">Identity details come from Rauthy. Update them in your Rauthy account.</p>
+                <p className="mt-5 text-sm text-muted-foreground">Profile and contact details are provided by Rauthy. Editing them in Accounts is not available yet.</p>
             </section>
             <section className="rounded-lg border bg-card p-6">
                 <h2 className="text-lg font-semibold">Preferences</h2>
